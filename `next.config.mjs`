@@ -1,7 +1,6 @@
-import type { NextConfig } from "next";
-
+/** @type {import('next').NextConfig} */
 const nextConfig = {
-  // 1. 允许所有图片 + 关闭优化 (解决图片不显示问题)
+  // 1. 图片配置：允许所有图片，关闭优化
   images: {
     unoptimized: true,
     remotePatterns: [
@@ -12,12 +11,12 @@ const nextConfig = {
     ],
   },
   
-  // 2. 免死金牌：忽略所有代码格式警告 (Lint Errors)
+  // 2. 忽略 ESLint 报错
   eslint: {
     ignoreDuringBuilds: true,
   },
   
-  // 3. 免死金牌：忽略所有类型检查错误 (Type Errors)
+  // 3. 忽略 TypeScript 报错
   typescript: {
     ignoreBuildErrors: true,
   },
