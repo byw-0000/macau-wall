@@ -1,7 +1,6 @@
-import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
-  // 1. 图片配置 (保持不变)
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  // 1. 图片配置
   images: {
     unoptimized: true,
     remotePatterns: [
@@ -12,12 +11,12 @@ const nextConfig: NextConfig = {
     ],
   },
   
-  // 2.【关键】告诉 Vercel：即使有 TypeScript 错误也继续打包
+  // 2. 忽略 TypeScript 报错
   typescript: {
     ignoreBuildErrors: true,
   },
 
-  // 3.【关键】告诉 Vercel：忽略 ESLint 格式警告
+  // 3. 忽略 ESLint 报错
   eslint: {
     ignoreDuringBuilds: true,
   },
