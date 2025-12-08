@@ -10,16 +10,13 @@ export default function Home() {
   const [activeItem, setActiveItem] = useState(data[0])
   const [showTopBtn, setShowTopBtn] = useState(false)
 
-  // --- 新增功能 1：获取页面滚动的进度 (0 ~ 1) ---
   const { scrollYProgress } = useScroll()
-  // 让进度条有一个平滑的弹簧动画，而不是生硬地跳动
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 100,
     damping: 30,
     restDelta: 0.001
   })
 
-  // 回到顶部逻辑
   useEffect(() => {
     const handleScroll = () => {
       if (window.scrollY > 1000) setShowTopBtn(true)
@@ -36,34 +33,20 @@ export default function Home() {
   return (
     <div className="bg-[#1a1a1a] min-h-screen font-mono text-white/90 selection:bg-green-500/90 selection:text-black cursor-none relative">
       
-      {/* 涂鸦光标 */}
       <CustomCursor />
 
-      {/* ========================================================
-          新增功能 2：全屏噪点覆盖层 (Noise Overlay)
-          pointer-events-none: 保证鼠标能穿透它点击下面的东西
-          mix-blend-overlay: 让噪点和背景融合
-         ======================================================== */}
       <div 
         className="fixed inset-0 z-[40] pointer-events-none opacity-[0.05] mix-blend-overlay"
         style={{
-            // 使用一个 SVG 数据作为噪点源，不需要加载外部图片
             backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`
         }}
       />
 
-      {/* ========================================================
-          新增功能 3：顶部阅读进度条 (Progress Bar)
-          fixed top-0: 固定在最顶端
-          origin-left: 从左往右长
-         ======================================================== */}
       <motion.div
         className="fixed top-0 left-0 right-0 h-1 bg-green-500 z-[100]"
         style={{ scaleX, transformOrigin: "0%" }}
       />
 
-
-      {/* 回到顶部按钮 */}
       <motion.button
         initial={{ opacity: 0, scale: 0 }}
         animate={{ opacity: showTopBtn ? 1 : 0, scale: showTopBtn ? 1 : 0 }}
@@ -75,12 +58,8 @@ export default function Home() {
         <ArrowUp size={24} strokeWidth={3} />
       </motion.button>
 
-      {/* =========================================
-          PART 1: INDEX 索引目录 
-         ========================================= */}
       <IndexGrid />
 
-      {/* 过渡带 */}
       <div className="w-full h-32 bg-gradient-to-b from-[#1a1a1a] to-[#0f0f0f] flex justify-center items-center z-30 relative border-t border-white/5">
          <div className="flex flex-col items-center gap-3 opacity-50 animate-bounce">
             <ArrowDown size={14} />
@@ -88,12 +67,8 @@ export default function Home() {
          </div>
       </div>
 
-      {/* =========================================
-          PART 2: READING ROOM (正文阅读)
-         ========================================= */}
       <div className="flex relative border-t border-white/10">
         
-        {/* 左侧文字 */}
         <div className="w-[45%] relative z-10 border-r border-white/5 bg-[#111]">
           <div className="pb-[50vh]">
             {data.map((item) => (
@@ -110,7 +85,6 @@ export default function Home() {
           </div>
         </div>
 
-        {/* 右侧图片 */}
         <div className="w-[55%] h-screen sticky top-0 flex items-center justify-center bg-[#0a0a0a] overflow-hidden">
           <div className="absolute inset-0 opacity-5 overflow-hidden pointer-events-none break-all text-[12px] leading-4 text-white select-none font-black">
              {Array(100).fill("MACAU WALL ARCHIVE ").join("")}
@@ -154,9 +128,6 @@ export default function Home() {
   )
 }
 
-// =========================================================
-// 组件：IndexGrid 
-// =========================================================
 function IndexGrid() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
@@ -270,10 +241,14 @@ function CustomCursor() {
   );
 }
 
+// --- 核心修复组件 ---
 function TextContent({ text, id, desc, type }: any) {
   let content = text;
   let location = "";
-  const locationRegex = /(?:地点|地點|地址|位置|拍摄地|拍攝地|拍攝地點|拍摄地点|地区|地區|坐标|坐標|Location)[:：]?\s*/i;
+  
+  // 1. 切割逻辑修复：把最长的词放在最前面！
+  // 这样电脑会优先匹配“拍摄地点”，而不是先匹配“拍摄地”导致漏下“点”字
+  const locationRegex = /(?:拍摄地点|拍攝地點|拍摄地|拍攝地|地点|地點|地址|位置|地区|地區|坐标|坐標|Location)[:：]?\s*/i;
   
   if (locationRegex.test(text)) {
     const parts = text.split(locationRegex);
@@ -282,6 +257,9 @@ function TextContent({ text, id, desc, type }: any) {
       content = parts.join(" "); 
     }
   }
+
+  // 2. 额外清洗：专门删掉地点开头可能残留的“点”、“：”或者空格
+  location = location.replace(/^[\s点點:：]+/, "");
 
   const dirtyPrefixRegex = /^[\s]*(?:内容|文字内容|文字提取|提取文字|文字|Text|Content|Extracted Text|提取)[:：\s]*/i;
   while (dirtyPrefixRegex.test(content)) {
